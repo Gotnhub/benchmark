@@ -174,6 +174,35 @@ multiple repetitions and iterations, the `--benchmark_dry_run` flag can be
 used.  This will run the benchmarks as normal, but for 1 iteration and 1
 repetition only.
 
+### Listing Benchmarks
+
+To list all benchmarks without running them, use the `--benchmark_list_tests`
+flag. This will print the names of all benchmarks that match the filter
+(specified by `--benchmark_filter`). By default, the benchmark names are
+printed as plain text, one per line:
+
+```bash
+$ ./run_benchmarks.x --benchmark_list_tests
+BM_memcpy/32
+BM_memcpy/32k
+BM_memcpy/1024
+```
+
+When combined with `--benchmark_format=json`, the output will be in JSON format:
+
+```bash
+$ ./run_benchmarks.x --benchmark_list_tests --benchmark_format=json
+{
+  "benchmarks": [
+    {"name": "BM_memcpy/32"},
+    {"name": "BM_memcpy/32k"},
+    {"name": "BM_memcpy/1024"}
+  ]
+}
+```
+
+This JSON output is stable and can be easily parsed by scripts for automation.
+
 <a name="running-a-subset-of-benchmarks" />
 
 ## Running a Subset of Benchmarks

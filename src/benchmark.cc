@@ -671,8 +671,23 @@ size_t RunSpecifiedBenchmarks(BenchmarkReporter* display_reporter,
   }
 
   if (FLAGS_benchmark_list_tests) {
-    for (auto const& benchmark : benchmarks) {
-      Out << benchmark.name().str() << "\n";
+    if (FLAGS_benchmark_format == "json") {
+      // Output benchmark list in JSON format
+      Out << "{\n";
+      Out << "  \"benchmarks\": [\n";
+      for (size_t i = 0; i < benchmarks.size(); ++i) {
+        Out << "    {\"name\": \"" << benchmarks[i].name().str() << "\"}";
+        if (i + 1 < benchmarks.size()) {
+          Out << ",";
+        }
+        Out << "\n";
+      }
+      Out << "  ]\n";
+      Out << "}\n";
+    } else {
+      for (auto const& benchmark : benchmarks) {
+        Out << benchmark.name().str() << "\n";
+      }
     }
   } else {
     internal::RunBenchmarks(benchmarks, display_reporter, file_reporter);
