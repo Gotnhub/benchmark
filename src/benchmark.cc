@@ -671,8 +671,33 @@ size_t RunSpecifiedBenchmarks(BenchmarkReporter* display_reporter,
   }
 
   if (FLAGS_benchmark_list_tests) {
-    for (auto const& benchmark : benchmarks) {
-      Out << benchmark.name().str() << "\n";
+    if (FLAGS_benchmark_format == "console") {
+      for (auto const& benchmark : benchmarks) {
+        Out << benchmark.name().str() << "\n";
+      }
+    } else {
+      std::vector<BenchmarkReporter::Run> reports;
+      reports.reserve(benchmarks.size());
+      for (auto const& b : benchmarks) {
+        BenchmarkReporter::Run report;
+        report.run_name = b.name();
+        report.family_index = b.family_index();
+        report.per_family_instance_index = b.per_family_instance_index();
+        report.threads = b.threads();
+        report.repetition_index = BenchmarkReporter::Run::no_repetition_index;
+        report.repetitions = b.repetitions();
+        report.time_unit = b.time_unit();
+        reports.push_back(report);
+      }
+      BenchmarkReporter::Context context;
+      display_reporter->ReportContext(context);
+      display_reporter->ReportRuns(reports);
+      display_reporter->Finalize();
+      if (file_reporter != nullptr) {
+        file_reporter->ReportContext(context);
+        file_reporter->ReportRuns(reports);
+        file_reporter->Finalize();
+      }
     }
   } else {
     internal::RunBenchmarks(benchmarks, display_reporter, file_reporter);
