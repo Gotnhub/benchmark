@@ -103,6 +103,11 @@ macro(add_filter_test name filter expect)
   benchmark_add_test(NAME ${name}_list_only COMMAND filter_test --benchmark_list_tests --benchmark_filter=${filter} ${expect})
 endmacro(add_filter_test)
 
+compile_benchmark_test(list_tests_json_test)
+benchmark_add_test(NAME list_tests_json COMMAND list_tests_json_test --benchmark_list_tests --benchmark_format=json 3)
+benchmark_add_test(NAME list_tests_json_filter COMMAND list_tests_json_test --benchmark_list_tests --benchmark_format=json --benchmark_filter=BM_First 1)
+benchmark_add_test(NAME list_tests_text COMMAND list_tests_json_test --benchmark_list_tests 3)
+
 compile_benchmark_test(benchmark_min_time_flag_time_test)
 benchmark_add_test(NAME min_time_flag_time COMMAND benchmark_min_time_flag_time_test)
 
