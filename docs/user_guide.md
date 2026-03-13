@@ -194,6 +194,33 @@ BM_memcpy/32          12 ns         12 ns   54687500
 BM_memcpy/32k       1834 ns       1837 ns     357143
 ```
 
+## Listing Benchmarks
+
+The `--benchmark_list_tests` option can be used to list all benchmarks without
+running them. By default, it outputs a simple list of benchmark names:
+
+```bash
+$ ./run_benchmarks.x --benchmark_list_tests
+BM_memcpy/32
+BM_memcpy/32k
+```
+
+The output format can be changed using `--benchmark_format=<console|json|csv>`.
+Using JSON or CSV format provides additional metadata about each benchmark:
+
+```bash
+$ ./run_benchmarks.x --benchmark_list_tests --benchmark_format=json
+{
+  "context": {...},
+  "benchmarks": [
+    {
+      "name": "BM_memcpy/32",
+      ...
+    }
+  ]
+}
+```
+
 ## Disabling Benchmarks
 
 It is possible to temporarily disable benchmarks by renaming the benchmark
