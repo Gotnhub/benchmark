@@ -128,6 +128,10 @@ add_filter_test(filter_regex_begin2_negative "-^N" 4)
 add_filter_test(filter_regex_end ".*Ba$" 1)
 add_filter_test(filter_regex_end_negative "-.*Ba$" 4)
 
+# Test JSON format for benchmark list
+compile_benchmark_test(benchmark_list_json_test)
+benchmark_add_test(NAME benchmark_list_json COMMAND benchmark_list_json_test --benchmark_list_tests --benchmark_format=json)
+
 compile_benchmark_test(options_test)
 benchmark_add_test(NAME options_benchmarks COMMAND options_test --benchmark_min_time=0.01s)
 
