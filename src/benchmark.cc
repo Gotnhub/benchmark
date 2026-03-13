@@ -579,6 +579,44 @@ ConsoleReporter::OutputOptions GetOutputOptions(bool force_no_color) {
 
 }  // end namespace internal
 
+namespace {
+
+std::string StrEscapeJSON(const std::string& s) {
+  std::string tmp;
+  tmp.reserve(s.size());
+  for (char c : s) {
+    switch (c) {
+      case '\b':
+        tmp += "\\b";
+        break;
+      case '\f':
+        tmp += "\\f";
+        break;
+      case '\n':
+        tmp += "\\n";
+        break;
+      case '\r':
+        tmp += "\\r";
+        break;
+      case '\t':
+        tmp += "\\t";
+        break;
+      case '\\':
+        tmp += "\\\\";
+        break;
+      case '"':
+        tmp += "\\\"";
+        break;
+      default:
+        tmp += c;
+        break;
+    }
+  }
+  return tmp;
+}
+
+}  // namespace
+
 BenchmarkReporter* CreateDefaultDisplayReporter() {
   static auto* default_display_reporter =
       internal::CreateReporter(FLAGS_benchmark_format,
@@ -671,8 +709,25 @@ size_t RunSpecifiedBenchmarks(BenchmarkReporter* display_reporter,
   }
 
   if (FLAGS_benchmark_list_tests) {
-    for (auto const& benchmark : benchmarks) {
-      Out << benchmark.name().str() << "\n";
+    if (FLAGS_benchmark_format == "json") {
+      Out << "{\n";
+      Out << "  \"benchmarks\": [\n";
+      for (size_t i = 0; i < benchmarks.size(); ++i) {
+        Out << "    {\n";
+        Out << "      \"name\": \"" << StrEscapeJSON(benchmarks[i].name().str())
+            << "\"\n";
+        Out << "    }";
+        if (i < benchmarks.size() - 1) {
+          Out << ",";
+        }
+        Out << "\n";
+      }
+      Out << "  ]\n";
+      Out << "}\n";
+    } else {
+      for (auto const& benchmark : benchmarks) {
+        Out << benchmark.name().str() << "\n";
+      }
     }
   } else {
     internal::RunBenchmarks(benchmarks, display_reporter, file_reporter);

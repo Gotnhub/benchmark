@@ -194,6 +194,51 @@ BM_memcpy/32          12 ns         12 ns   54687500
 BM_memcpy/32k       1834 ns       1837 ns     357143
 ```
 
+<a name="listing-benchmarks" />
+
+## Listing Benchmarks
+
+The `--benchmark_list_tests` option can be used to list all benchmark names
+without running them. This is useful for scripting and automation purposes.
+
+By default, the output is plain text with one benchmark name per line:
+
+```bash
+$ ./run_benchmarks.x --benchmark_list_tests
+BM_First
+BM_Second
+BM_Third
+```
+
+When combined with `--benchmark_format=json`, the output is a JSON object
+containing an array of benchmark names, which is easier to parse in scripts:
+
+```bash
+$ ./run_benchmarks.x --benchmark_list_tests --benchmark_format=json
+{
+  "benchmarks": [
+    {
+      "name": "BM_First"
+    },
+    {
+      "name": "BM_Second"
+    },
+    {
+      "name": "BM_Third"
+    }
+  ]
+}
+```
+
+This JSON output can be easily consumed by tools like `jq` for further processing:
+
+```bash
+$ ./run_benchmarks.x --benchmark_list_tests --benchmark_format=json | jq '.benchmarks[].name'
+"BM_First"
+"BM_Second"
+"BM_Third"
+```
+
 ## Disabling Benchmarks
 
 It is possible to temporarily disable benchmarks by renaming the benchmark
